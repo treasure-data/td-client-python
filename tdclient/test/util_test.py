@@ -1,6 +1,6 @@
 import pytest
 
-from tdclient.util import create_url, normalize_connector_config
+from tdclient.util import create_url, normalize_connector_config, redact_headers
 
 
 def test_normalize_connector_config():
@@ -68,3 +68,19 @@ def test_normalize_conector_has_sibling_keys():
 
 def test_create_url_with_slash():
     assert create_url("/query/{query_name}", query_name="foo/bar") == "/query/foo%2Fbar"
+
+
+def test_redact_headers():
+    headers = {
+        "authorization": "TD1 1/secret",
+        "Proxy-Authorization": "Basic c2VjcmV0",
+        "user-agent": "foo",
+    }
+    redacted = redact_headers(headers)
+    assert redacted == {
+        "authorization": "<redacted>",
+        "Proxy-Authorization": "<redacted>",
+        "user-agent": "foo",
+    }
+    # original headers must be left intact
+    assert headers["authorization"] == "TD1 1/secret"

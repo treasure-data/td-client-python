@@ -701,3 +701,24 @@ def test_checked_json_field_error():
     td = api.API("APIKEY")
     with pytest.raises(api.APIError) as error:
         td.checked_json(b"{}", ["foo"])
+
+
+@pytest.mark.parametrize("method", ["get", "post", "put", "delete"])
+def test_debug_log_does_not_leak_apikey(method, caplog):
+    td = api.API("1/SECRET_APIKEY")
+    td.http.request = mock.MagicMock(return_value=make_raw_response(200, b"body"))
+    td.http.urlopen = mock.MagicMock(return_value=make_raw_response(200, b"body"))
+    with caplog.at_level("DEBUG", logger="tdclient.api"):
+        if method == "put":
+            ctx = td.put("/foo", b"body", 4)
+        else:
+            ctx = getattr(td, method)("/foo", {"bar": "baz"})
+        with ctx as response:
+            response.read()
+    assert f"REST {method.upper()} call" in caplog.text
+    assert "SECRET_APIKEY" not in caplog.text
+    assert "<redacted>" in caplog.text
+    # the actual request must still carry the real credentials
+    sent = td.http.urlopen if method == "put" else td.http.request
+    _, kwargs = sent.call_args
+    assert kwargs["headers"]["authorization"] == "TD1 1/SECRET_APIKEY"

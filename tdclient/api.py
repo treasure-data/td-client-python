@@ -38,6 +38,7 @@ from tdclient.util import (
     csv_text_record_reader,
     normalized_msgpack,
     read_csv_records,
+    redact_headers,
     validate_record,
 )
 
@@ -176,7 +177,7 @@ class API(
 
         log.debug(
             "REST GET call:\n  headers: %s\n  path: %s\n  params: %s",
-            repr(headers),
+            repr(redact_headers(headers)),
             repr(path),
             repr(params),
         )
@@ -255,7 +256,7 @@ class API(
 
         log.debug(
             "REST POST call:\n  headers: %s\n  path: %s\n  params: %s",
-            repr(headers),
+            repr(redact_headers(headers)),
             repr(path),
             repr(params),
         )
@@ -355,7 +356,7 @@ class API(
 
         log.debug(
             "REST PUT call:\n  headers: %s\n  path: %s\n  body: <omitted>",
-            repr(headers),
+            repr(redact_headers(headers)),
             repr(path),
         )
 
@@ -424,7 +425,7 @@ class API(
 
         log.debug(
             "REST DELETE call:\n  headers: %s\n  path: %s\n  params: %s",
-            repr(headers),
+            repr(redact_headers(headers)),
             repr(path),
             repr(params),
         )
