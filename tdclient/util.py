@@ -14,6 +14,8 @@ from tdclient.types import Converter, CSVValue, Record
 
 log = logging.getLogger(__name__)
 
+SENSITIVE_HEADERS = frozenset(["authorization", "proxy-authorization"])
+
 
 def create_url(tmpl: str, **values: Any) -> str:
     """Create url with values
@@ -421,3 +423,10 @@ def normalize_connector_config(config: dict[str, Any]) -> dict[str, Any]:
         return normalize_connector_config(config["config"])
     else:
         return {"in": config, "out": {}, "exec": {}, "filters": []}
+
+
+def redact_headers(headers: dict[str, str]) -> dict[str, str]:
+    return {
+        key: "<redacted>" if key.lower() in SENSITIVE_HEADERS else value
+        for (key, value) in headers.items()
+    }

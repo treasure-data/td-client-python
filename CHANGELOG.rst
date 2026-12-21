@@ -1,6 +1,11 @@
 
 Version History
 ===============
+v1.7.1 (2027-01-05)
+----------
+
+* Mask ``authorization`` and ``proxy-authorization`` header values in DEBUG request logs so the API key is not leaked
+
 v1.7.0 (2026-01-29)
 --------------------
 
